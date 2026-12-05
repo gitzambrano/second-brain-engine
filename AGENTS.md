@@ -227,3 +227,7 @@ python scripts/check_repo.py --quick
 ```
 
 Testes de regressão usam o corpus sintético `tests/fixtures/mini-brain/` (detalhes em `docs/TESTING.md`).
+
+## Ambiente local
+
+Caminhos, contas e cofres desta máquina ficam em `AGENTS.local.md`, ignorado pelo Git. Leia esse arquivo se ele existir. Não copie esses detalhes para arquivos versionados.

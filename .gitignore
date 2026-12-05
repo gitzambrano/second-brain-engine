@@ -67,3 +67,4 @@ scratch*.png
 # Pode conter sessões de conta e e-mails; nunca entra em nenhum repositório.
 /.local/
 /.codex-attachments/
+AGENTS.local.md
