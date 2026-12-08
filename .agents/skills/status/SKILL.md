@@ -26,7 +26,7 @@ Leia e mostre o estado atual. Não edite. Se o arquivo ainda não existir, crie 
 2. Recalcule **Pendências**:
    - itens em `raw/`;
    - itens `Status: Pendente` em cada seção de `plan/plano.md`;
-   - entries de `wiki/sources/manifest.md` com `Verificação: não verificado`, exceto fontes cuja decisão explícita de não converter esteja registrada em `Virou:` como `None`, `nenhum`, `nenhuma`, `-` ou `—`;
+   - entries de `wiki/sources/manifest.md` cuja última linha `Verificação:` seja `Verificação: não verificado`, exceto fontes cuja decisão explícita de não converter esteja registrada em `Virou:` como `None`, `nenhum`, `nenhuma`, `-` ou `—`;
    - contradições ainda abertas na sessão.
 3. Atualize **Foco atual**, **Perguntas em aberto** e **Decisões recentes** com base no trabalho efetivamente realizado. Pergunte somente quando faltar informação necessária.
 4. Reescreva o snapshot inteiro e atualize `Atualizado:`.

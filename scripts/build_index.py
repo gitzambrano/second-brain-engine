@@ -132,7 +132,8 @@ def index_sources():
         tags_m = re.search(r"(?m)^Tags:\s*(.+?)\.?$", body)
         pasta_m = re.search(r"(?m)^Pasta:\s*(.+?)\.?$", body)
         virou_m = re.search(r"(?m)^Virou:\s*(.+?)\.?$", body)
-        verificacao_m = re.search(r"(?m)^Verificação:\s*(.+?)\.?$", body)
+        # O manifesto é append-only: a última linha Verificação é a vigente.
+        verificacoes = re.findall(r"(?m)^Verificação:\s*(.+?)\.?$", body)
         tags = []
         if tags_m:
             raw = tags_m.group(1).strip()
@@ -145,7 +146,7 @@ def index_sources():
             "tags": tags,
             "pasta": pasta_m.group(1).strip() if pasta_m else None,
             "virou": virou_m.group(1).strip() if virou_m else None,
-            "verificacao": verificacao_m.group(1).strip() if verificacao_m else None,
+            "verificacao": verificacoes[-1].strip() if verificacoes else None,
         })
     return entries
 
