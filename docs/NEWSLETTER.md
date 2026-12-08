@@ -66,6 +66,7 @@ Configuração no repositório do site:
 
 Proteções:
 
+- só aceita deploys do próprio repositório, nunca de PRs de forks;
 - primeiro deploy cria baseline e não envia nada;
 - rerun não duplica broadcast;
 - edição comum do essay não reenvia;

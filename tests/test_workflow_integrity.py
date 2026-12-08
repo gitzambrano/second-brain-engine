@@ -20,3 +20,13 @@ def test_site_maintains_only_pages_and_newsletter_workflows():
     newsletter_source = (workflows_dir / "newsletter.yml").read_text(encoding="utf-8")
     assert "send_kit_newsletter.py" in newsletter_source
 
+
+def test_newsletter_rejects_runs_from_forks():
+    """Um PR de fork não pode alcançar a KIT_API_KEY pelo workflow_run."""
+    source = (ROOT / "site/.github/workflows/newsletter.yml").read_text(encoding="utf-8")
+    condition = source.split("if: >-", 1)[1].split("runs-on:", 1)[0]
+    assert "workflow_run.head_repository.full_name == github.repository" in condition
+    assert "workflow_run.event == 'push'" in condition
+    assert "workflow_run.path == '.github/workflows/pages.yml'" in condition
+    assert "pull_request" not in condition
+
