@@ -522,7 +522,7 @@ def customize_audio(ui: Ui, prompt: str, allow_truncated: bool) -> None:
     dialog_ok = False
     for _ in range(20):
         if (page.locator("textarea[maxlength]").count()
-                and (page.get_by_role("radio", name=rx(r"^Longo$", r"^Long$", r"^Padr[aã]o$", r"^Standard$")).count()
+                and (page.locator("button.mat-mdc-menu-trigger").count() >= 2 or page.get_by_role("radio", name=rx(r"^Longo$", r"^Long$", r"^Padr[aã]o$", r"^Standard$")).count()
                      or page.get_by_role("radio").count() >= 2)):
             dialog_ok = True
             break
@@ -531,24 +531,38 @@ def customize_audio(ui: Ui, prompt: str, allow_truncated: bool) -> None:
         raise FlowError("áudio: diálogo de personalização não abriu")
     hi.pause(0.6, 1.2)
 
-    # Skip language selection if Brazilian Portuguese is already selected.
-    # Reopening the selector sometimes closes it and hides the desired option.
+    # NotebookLM now uses menu buttons for language and duration.
     combo = page.locator("mat-select[role='combobox']").first
-    selected = combo.inner_text().strip()
-    if not (re.search(r"portugu.s", selected, re.I) and "Brasil" in selected):
+    new_ui = not combo.count()
+    lang_re = re.compile(r"portugu[eê]s\s*\(Brasil\)|Portuguese\s*\(Brazil\)", re.I)
+    if new_ui:
+        combo = page.locator("button.mat-mdc-menu-trigger").filter(has_text=rx(r"portugu.s|Portuguese|English|ingl.s")).first
+    selected = combo.inner_text(timeout=10000).strip()
+    if not lang_re.search(selected):
         combo.click(timeout=10000)
-        option = page.get_by_role("option", name=rx(r"portugu.s.*Brasil", r"Portuguese.*Brazil")).first
+        option = page.get_by_role("menuitem" if new_ui else "option", name=lang_re).first
         option.wait_for(state="visible", timeout=15000)
         option.click(timeout=10000)
     hi.pause(0.5, 1.0)
-
-    # Duração: a mais longa disponível. Em português o NotebookLM oferece só
-    # Curto e Padrão (o "Longo" existe apenas em inglês), então vale a última opção.
-    page.wait_for_timeout(1000)
-    radios = page.get_by_role("radio")
-    names = [radios.nth(i).inner_text().strip() for i in range(radios.count())]
-    print(f"  durações oferecidas: {names}")
-    hi.human_click(page, radios.nth(radios.count() - 1))
+    if not lang_re.search(combo.inner_text(timeout=10000)):
+        raise FlowError("idioma do áudio não confirmado como português (Brasil)")
+    if new_ui:
+        duration = page.locator("button.mat-mdc-menu-trigger").filter(has_text=rx(r"Padr[aã]o|Standard|Curto|Short|Longo|Long")).first
+        duration.click(timeout=10000)
+        options = page.get_by_role("menuitem")
+        for pattern in (r"^Longo$|^Long$", r"^Padr[aã]o$|^Standard$|^Default$"):
+            option = options.filter(has_text=re.compile(pattern,re.I)).first
+            if option.count() and option.is_visible():
+                option.click(timeout=10000)
+                break
+        else:
+            page.keyboard.press("Escape")
+        duration_now = duration.inner_text(timeout=10000).strip()
+    else:
+        radios = page.get_by_role("radio", name=rx(r"^Longo$",r"^Long$",r"^Padr[aã]o$",r"^Standard$",r"^Curto$",r"^Short$"))
+        hi.human_click(page, radios.nth(radios.count()-1))
+        duration_now = radios.nth(radios.count()-1).inner_text().strip()
+    print(f"  duração: {duration_now}")
     hi.pause(0.4, 0.9)
 
     # Prompt (campo com maxlength; a cota do NotebookLM é conferida abaixo).
@@ -565,11 +579,11 @@ def customize_audio(ui: Ui, prompt: str, allow_truncated: bool) -> None:
             raise FlowError(msg + "; encurte .agents/skills/podcast/prompt.md ou use --allow-truncated-prompt")
         print("  aviso: " + msg)
 
-    # Confere a seleção antes de gerar.
-    lang_now = combo.inner_text().strip().splitlines()[0]
-    print(f"  idioma: {lang_now}; duração: {radios.nth(radios.count() - 1).inner_text().strip()}")
-    if not re.search(r"portugu[eê]s \(Brasil\)|Portuguese \(Brazil\)", lang_now, re.I):
-        raise FlowError(f"áudio: o idioma ficou '{lang_now}', não português (Brasil)")
+    # Verify language without including the dropdown icon text.
+    lang_now = combo.inner_text(timeout=10000).strip()
+    print(f"  idioma: {lang_now}; duração: {duration_now}")
+    if not lang_re.search(lang_now):
+        raise FlowError(f"áudio: idioma incorreto: {lang_now}")
     gen_pattern = rx(r"Gere agora mesmo", r"Gerar agora", r"Generate now", r"^Gerar$", r"^Generate$")
     gen_btn = page.locator("button").filter(has_text=gen_pattern).last
     try:
