@@ -1,3 +1,4 @@
+from build_references import normalize_url
 from check_dedupe import is_reviewed_title_exception, reference_core
 from check_references import check_essay
 
@@ -48,3 +49,11 @@ Texto com citação [1].
     )
     result = check_essay(essay)
     assert all(issue["code"] != "REFERENCIA_NAO_USADA" for issue in result["issues"])
+
+
+def test_normalize_url_preserves_identifying_query_params():
+    book_a = normalize_url("https://books.google.com/books?id=FYFZDwAAQBAJ")
+    book_b = normalize_url("https://books.google.com/books?id=bK7qAAAAMBAJ")
+    assert book_a != book_b
+    assert book_a == "https://books.google.com/books?id=FYFZDwAAQBAJ"
+    assert normalize_url("https://www.example.com/path/?utm_source=x&id=1") == "https://example.com/path?id=1"

@@ -88,13 +88,18 @@ def normalize_citation(text):
 
 
 def normalize_url(url):
-    """Normaliza URL pra dedup: sem query/fragment, sem barra final, sem www."""
+    """Normaliza URL pra dedup: sem fragment, sem tracking, sem barra final, sem www."""
     p = urlparse(url.strip())
     netloc = p.netloc.lower()
     if netloc.startswith("www."):
         netloc = netloc[4:]
     path = p.path.rstrip("/")
-    return f"{p.scheme}://{netloc}{path}"
+    query = "&".join(
+        part for part in p.query.split("&")
+        if part and not part.lower().startswith(("utm_", "fbclid=", "gclid="))
+    )
+    base = f"{p.scheme}://{netloc}{path}"
+    return f"{base}?{query}" if query else base
 
 
 def domain_group_for(url):
