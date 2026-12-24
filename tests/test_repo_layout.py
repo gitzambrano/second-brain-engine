@@ -23,6 +23,7 @@ ROOT_ALLOWLIST = {
     ".gitignore",
     "AGENTS.md",
     "CLAUDE.md",
+    "LICENSE",
     "README.md",
     "pyproject.toml",
     "requirements-dev.txt",

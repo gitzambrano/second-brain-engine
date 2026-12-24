@@ -48,7 +48,7 @@ NEWSLETTER_MANIFEST = ".github/newsletter-manifest.json"
 # conferir sobre o artefato compararia listas diferentes de arquivos, e o selo
 # reprovaria toda publicação legítima.
 FORA_DO_ARTEFATO = {".git", ".github"}
-FORA_DA_RAIZ = {"README.md", ".gitignore", ".second-brain-site", MANIFEST}
+FORA_DA_RAIZ = {"README.md", "LICENSE", ".gitignore", ".second-brain-site", MANIFEST}
 
 
 def _fora_do_artefato(path: Path, root: Path) -> bool:

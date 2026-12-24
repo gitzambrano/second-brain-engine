@@ -177,6 +177,7 @@ SITE_ADMIN_FILES = {
     ".gitignore",
     ".nojekyll",          # impede o Jekyll do Pages de comer pasta com underscore
     ".second-brain-site",  # marcador que autoriza escrever aqui
+    "LICENSE",
     "README.md",
 }
 SITE_ADMIN_DIRS = {".git", ".github"}
