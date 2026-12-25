@@ -83,4 +83,5 @@ def test_portaria_do_site_calcula_o_mesmo_digest(tmp_path):
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
     root = _tree(tmp_path)
-    assert gate.artifact_digest(root) == seal_publication.artifact_digest(root)
+    gate.ROOT = root
+    assert gate.digest() == seal_publication.artifact_digest(root)

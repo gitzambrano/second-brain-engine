@@ -1,10 +1,14 @@
 """Regression for image-adjacent prose being mistaken for a caption."""
+import sys
 from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "lib"))
+import sanity_common  # noqa: E402
+
 ESSAY_JS = ROOT / "scripts" / "site_src" / "essay.js"
 
 pytestmark = [pytest.mark.html, pytest.mark.browser]
@@ -38,8 +42,12 @@ def test_post_image_emphasis_stays_inline_and_real_captions_stay_captions():
     </div>
     """
 
+    state, executable, detail = sanity_common.resolve_chromium()
+    if state in (sanity_common.PLAYWRIGHT_ABSENT, sanity_common.CHROMIUM_ABSENT):
+        pytest.skip(detail)
+
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(headless=True, executable_path=executable)
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.set_content(html)
         page.add_script_tag(content=ESSAY_JS.read_text(encoding="utf-8"))

@@ -35,7 +35,8 @@ def test_mobile_reader_header_matches_landing_header_rhythm():
     assert ".topnav { gap: 14px; }" in landing
     assert "calc(100% - 28px)" in css
     assert '<a class="active" href="../index.html">Ensaios</a>' in source
-    assert '<span aria-hidden="true">◐</span>' in source
+    assert '<span class="theme-disc" aria-hidden="true"></span>' in source
+    assert "◐" not in source
 
 
 def test_mobile_toc_keeps_secondary_entries_readable_and_active_state_quiet():
@@ -77,12 +78,12 @@ def test_desktop_essay_chrome_keeps_subscribe_available():
 
 def test_theme_control_border_matches_the_subscribe_control_presence():
     css = (SRC / "essay-theme.css").read_text(encoding="utf-8")
-    assert "#sbTheme{border-color:var(--sb-line);}" in css
+    assert "#sbTheme{border-color:var(--sb-line);background:var(--sb-primary-soft);}" in css
 
 
 def test_mobile_theme_glyph_grows_without_growing_the_reader_control():
     css = (SRC / "essay-theme.css").read_text(encoding="utf-8")
-    assert ".sb-nav #sbTheme > span{width:100%;height:100%;display:grid;place-items:center;font-size:21px;line-height:1;;}" in css
+    assert ".sb-nav #sbTheme > span.theme-disc{width:13px;height:13px;display:block;font-size:0;line-height:1;}" in css
 
 
 def test_reader_footer_uses_at_least_comfortable_small_text():

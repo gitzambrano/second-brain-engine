@@ -345,8 +345,9 @@ def test_budget_splits_podcasts_from_site_total(tmp_path):
     import check_site_budget as budget
 
     site = tmp_path / "site"
-    for n in range(3):  # 3 x 24 MB = 72 MB: acima dos 40 MB do site, dentro dos 500 MB de áudio
+    for n in range(3):  # 72 MB: acima do teto do site, dentro do teto de áudio
         sparse(site / "assets" / "podcasts" / f"e{n}.m4a", 24)
+    assert budget.TOTAL_MB < 72 < budget.PODCASTS_TOTAL_MB
     result = budget.audit(site)
     assert result.count("ERROR") == 0, result.to_dict()
     assert result.meta["podcasts_mb"] == pytest.approx(72, abs=0.1)
@@ -355,7 +356,7 @@ def test_budget_splits_podcasts_from_site_total(tmp_path):
     assert "OVER_BUDGET" in {i.code for i in budget.audit(site).issues}  # 25 MB por arquivo
 
     other = tmp_path / "site2"
-    for n in range(45):  # 45 MB de mídia comum estoura os 40 MB do site
+    for n in range(budget.TOTAL_MB + 1):  # mídia comum estoura o teto do site
         sparse(other / "assets" / "media" / f"m{n}.png", 1)
     assert "SITE_OVER_BUDGET" in {i.code for i in budget.audit(other).issues}
 
@@ -400,7 +401,9 @@ def test_rotation_state_and_source_text(tmp_path):
     assert nb.rotation_order(accounts, state) == ["b", "c", "a"]
     nb.mark_account(state, "b", "cota", cooldown_hours=12)
     assert nb.rotation_order(accounts, state) == ["c", "a"]
-    assert nb.rotation_order(accounts, state, forced="b") == ["b"]
+    # O cooldown vale até para conta forçada: insistir só gasta a cota de novo.
+    assert nb.rotation_order(accounts, state, forced="b") == []
+    assert nb.rotation_order(accounts, state, forced="c") == ["c"]
     with pytest.raises(SystemExit):
         nb.rotation_order(accounts, state, forced="z")
 
@@ -481,11 +484,12 @@ def test_notebooklm_download_in_popup(tmp_path, monkeypatch):
     download.failure.return_value = None
     download.save_as.side_effect = lambda path: Path(path).write_bytes(b"x" * 4096)
 
-    def click_download():
+    def click_download(**_kwargs):
         handlers["page"](popup)
         popup_handlers["download"](download)
 
     menu = MagicMock()
+    menu.first = menu
     menu.click.side_effect = click_download
     page.get_by_role.return_value = menu
     monkeypatch.setattr(nb.hi, "pause", lambda *_args: None)

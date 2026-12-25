@@ -5,6 +5,7 @@ mistakes that actually happened — the essay overlay reaching into components
 the canonical template owns, and the library shipping chrome for a control the
 reader cannot operate.
 """
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +51,10 @@ def test_theme_controls_cycle_light_sepia_dark():
     renderer = (ROOT / "scripts/lib/render_public_essay.py").read_text(encoding="utf-8")
 
     assert "['light', 'sepia', 'dark']" in theme
-    assert "['light', 'sepia', 'dark']" in essay
+    # theme.js is the only owner of the cycle: a second handler would skip themes.
+    assert "['light', 'sepia', 'dark']" not in essay
+    assert "#sbTheme" in theme
+    assert "../assets/theme.js" in renderer
     assert 'class="theme-disc"' in index
     assert 'class="theme-disc"' in renderer
     assert "◐" not in index
@@ -66,7 +70,9 @@ def test_the_library_ships_a_single_stylesheet():
     assert "atlas-theme.css" not in FRONTEND_ASSETS
     assert not (SRC / "atlas-theme.css").exists()
     index = (SRC / "index.html").read_text(encoding="utf-8")
-    assert index.count("<link rel=\"stylesheet\"") == 1
+    # fonts.css only declares the self-hosted font faces.
+    sheets = re.findall(r'<link rel="stylesheet" href="([^"?]+)', index)
+    assert [Path(sheet).name for sheet in sheets] == ["fonts.css", "site.css"]
 
 
 def test_cover_summary_is_rendered_by_the_canonical_template():
@@ -130,8 +136,8 @@ def test_canonical_template_and_public_maps_share_three_way_theme_control():
     assert 'class="theme-disc"' in template
     assert 'border:2px solid #111' in template
     assert "['light', 'sepia', 'dark']" in public_map
-    assert 'width: 16px; height: 16px' in public_map
-    assert 'border: 2px solid #111' in public_map
+    assert 'width: 13px; height: 13px' in public_map
+    assert 'stroke%3D%22%233c3936%22' in public_map  # contorno do disco em SVG
     assert 'READER_THEMES = ["light", "sepia", "dark"]' in graph
     assert 'READER_THEMES = ["light", "sepia", "dark"]' in sphere
     assert '◐</button>' not in graph

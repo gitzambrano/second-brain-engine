@@ -26,8 +26,8 @@ def test_html_has_theme_specific_token_for_every_editorial_type():
     template = (ROOT / "scripts" / "essay_template.html").read_text(encoding="utf-8")
     for typ in EDITORIAL_TYPES:
         token = f"--callout-{typ}:"
-        # dark root + explicit light + desktop-default light
-        assert template.count(token) == 3, (typ, template.count(token))
+        # dark root + explicit light + sepia + desktop-default light
+        assert template.count(token) == 4, (typ, template.count(token))
 
 
 def test_editorial_box_selectors_use_type_specific_tokens():

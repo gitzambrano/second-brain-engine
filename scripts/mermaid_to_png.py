@@ -155,6 +155,9 @@ def main():
         if not sources:
             print("Nenhum .mmd encontrado em wiki/assets/ ou plan/ — batch completo vazio.")
             return 0
+        if not find_mmdc():
+            print("ERRO: mmdc não encontrado. Instale @mermaid-js/mermaid-cli.")
+            return 2  # dependência opcional ausente, não falha de conversão
         failures = 0
         for src in sources:
             dst = ASSETS_DIR / src.with_suffix(".png").name

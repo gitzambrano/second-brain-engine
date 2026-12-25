@@ -16,7 +16,8 @@ def test_pdf_fixture_export_content_and_layout(installed_mini_brain):
 def test_pdf_keeps_chapter_with_one_following_line_after_display_math(installed_mini_brain):
     """A chapter that still fits with one body line must not be pushed early."""
     source = installed_mini_brain / "wiki" / "essays" / "page-break-boundary.md"
-    spacer = "```{=latex}\n\\vspace*{387pt}\n```"
+    # \sbchapterneed reserves one extra body line, so the limit is near 377pt.
+    spacer = "```{=latex}\n\\vspace*{374pt}\n```"
     source.write_text(
         """---
 title: Limite de paginação
