@@ -45,6 +45,7 @@ Os scripts utilizam prefixos verbais padronizados que revelam imediatamente sua 
 | **`rename_essay_files.py`** | Migra os arquivos de essays para o slug completo do H1 e reaponta wikilinks e assets de figuras. | `python scripts/rename_essay_files.py --apply` |
 | **`visibility.py`** | Leitor utilitário que relata a distribuição de visibilidade do corpus (público, privado, oculto). | `python scripts/visibility.py` |
 | **`build_site.py`** | Compila os essays autorizados para HTML e gera os índices e mapas interativos em `site/`. | `python scripts/build_site.py` |
+| **`build_newsletter_manifest.py`** | Gera `site/.github/newsletter-manifest.json` com os essays públicos elegíveis (`newsletter_issue: N`) para notificação via Kit (shim de `scripts/lib/build_newsletter_manifest.py`). | `python scripts/build_newsletter_manifest.py` |
 | **`publish_site.py`** | Comando único de publicação: valida visibilidade, constrói, sela e reescreve `main` de `site/` com histórico raso de dois commits (`push --force-with-lease`, depois `gc`). Exige os três repositórios limpos e sincronizados. | `python scripts/publish_site.py` |
 | **`publicar.bat`** | Atalho Windows de duplo clique que navega para a raiz e executa `publish_site.py`. | `scripts\publicar.bat` |
 | **`check_site_privacy.py`** | **Sentinela estrita de privacidade**: garante que nenhum texto ou link não autorizado chegue a `site/`. | `python scripts/check_site_privacy.py` |
