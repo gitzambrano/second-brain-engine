@@ -5,11 +5,13 @@ geram um tom com o ffmpeg e são pulados quando ele não existe.
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -34,13 +36,22 @@ def essay(path: Path, title: str, visibility: str, body: str = "Texto do ensaio.
     )
 
 
+@functools.cache
+def _tone(suffix: str, seconds: int, channels: int) -> bytes:
+    """Bytes do tom sintético: o ffmpeg roda uma vez por formato, e cada teste recebe a sua cópia."""
+    codec = ["-c:a", "libmp3lame"] if suffix == ".mp3" else ["-c:a", "aac"]
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / f"tom{suffix}"
+        subprocess.run(
+            [FFMPEG, "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}",
+             "-ac", str(channels), *codec, "-b:a", "96k", str(out)],
+            check=True, capture_output=True,
+        )
+        return out.read_bytes()
+
+
 def make_audio(path: Path, seconds: int = 75, channels: int = 2) -> Path:
-    codec = ["-c:a", "libmp3lame"] if path.suffix == ".mp3" else ["-c:a", "aac"]
-    subprocess.run(
-        [FFMPEG, "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}",
-         "-ac", str(channels), *codec, "-b:a", "96k", str(path)],
-        check=True, capture_output=True,
-    )
+    path.write_bytes(_tone(path.suffix, seconds, channels))
     return path
 
 
@@ -175,14 +186,14 @@ def test_missing_encode_cache_reencodes_if_metadata_or_source_changes(world):
 
     # The existing file has the old title: a changed essay must re-encode.
     cache_file.unlink()
-    essay(world.essays / "ensaio-publico.md", "Novo T?tulo", "public")
+    essay(world.essays / "ensaio-publico.md", "Novo Título", "public")
     result = world.build()
     assert "recodificando ensaio-publico" in result.stdout
     metadata = subprocess.run(
         [FFMPEG, "-hide_banner", "-i", str(dst)], capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     ).stderr
-    assert "Novo T?tulo" in metadata
+    assert "Novo Título" in metadata
 
     # Even with the same title, an original newer than the published copy
     # cannot be silently accepted when local cache was lost.
